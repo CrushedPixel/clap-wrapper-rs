@@ -2,6 +2,28 @@
 
 This is a simple tool that can be used to automate the bundling process of VST3 and AUv2 plugins created with `clap-wrapper-rs`. 
 
+## iOS AUv3
+
+Use `auv3::Auv3Options::build` with a Rust static library exporting `clap_entry`
+and a build directory dedicated to the selected SDK. The library must target
+`IosTarget::triple()` and expose the CLAP UIKit window API for an editor.
+The component string uses the same `type:subtype:manufacturer` identity as AUv2.
+
+The Xcode generator requires CMake 3.27 or newer and full Xcode. Both the
+`Standalone` app and its embedded `AudioUnit` extension link the archive directly.
+`CLAP_WRAPPER_CPP_DIR` can select an external clap-wrapper checkout. Omit the
+team for an unsigned device build, then select a team in Xcode before running.
+
+Use a clap-wrapper checkout with the `IOS_MAIN_QUEUE` option on
+`target_add_auv3_wrapper`. The bundler enables it for the extension and the
+containing app so CLAP callbacks can update the editor during playback.
+State and render-resource calls from background threads wait for the main
+queue. Hosts must keep that queue free to service these calls.
+
+The bundler forwards `CLAP_WRAPPER_AUV3_LARGEST_VIEW_ONLY` (default `OFF`)
+and `CLAP_WRAPPER_AUV3_MIN_VIEW_HEIGHT` (default `0` points) from the
+environment to CMake for wrappers supporting iOS view negotiation.
+
 ## Usage
 
 The bundler is a command line tool that can be run after building your plugin library. It will copy the necessary files to the correct directories and optionally install the plugin to the system folder. 

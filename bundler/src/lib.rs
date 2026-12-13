@@ -7,6 +7,7 @@ use argh::FromArgs;
 use std::path::{Path, PathBuf};
 use yansi::Paint;
 
+pub mod auv3;
 mod bundle;
 mod scan;
 mod util;
