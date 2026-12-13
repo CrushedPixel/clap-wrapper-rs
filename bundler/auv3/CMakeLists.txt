@@ -13,6 +13,8 @@ add_subdirectory("${WRAPPER_DIR}" clap-wrapper EXCLUDE_FROM_ALL)
 add_executable(AudioUnit)
 target_add_auv3_wrapper(
     TARGET AudioUnit
+    # The Rust plugin shares main-thread state with its editor.
+    IOS_MAIN_QUEUE
     OUTPUT_NAME "${PLUGIN_NAME}"
     BUNDLE_IDENTIFIER "${APP_ID}.auv3"
     BUNDLE_VERSION "${PLUGIN_VERSION}"
@@ -39,7 +41,6 @@ target_add_auv3_standalone_ios_wrapper(
 set_target_properties(Standalone PROPERTIES XCODE_GENERATE_SCHEME YES)
 
 foreach(target AudioUnit Standalone)
-    target_compile_definitions(${target} PRIVATE CLAP_WRAPPER_AUV3_MAIN_QUEUE=1)
     target_link_libraries(${target} PRIVATE "${CLAP_ARCHIVE}" "-framework WebKit" iconv)
     if(IS_DIRECTORY "${PRESETS_DIR}")
         target_sources(${target} PRIVATE "${PRESETS_DIR}")

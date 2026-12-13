@@ -14,6 +14,12 @@ The Xcode generator requires CMake 3.27 or newer and full Xcode. Both the
 `CLAP_WRAPPER_CPP_DIR` can select an external clap-wrapper checkout. Omit the
 team for an unsigned device build, then select a team in Xcode before running.
 
+Use a clap-wrapper checkout with the `IOS_MAIN_QUEUE` option on
+`target_add_auv3_wrapper`. The bundler enables it for the extension and the
+containing app so CLAP callbacks can update the editor during playback.
+State and render-resource calls from background threads wait for the main
+queue. Hosts must keep that queue free to service these calls.
+
 The bundler forwards `CLAP_WRAPPER_AUV3_LARGEST_VIEW_ONLY` (default `OFF`)
 and `CLAP_WRAPPER_AUV3_MIN_VIEW_HEIGHT` (default `0` points) from the
 environment to CMake for wrappers supporting iOS view negotiation.
