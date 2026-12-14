@@ -91,14 +91,6 @@ impl Auv3Options<'_> {
         ] {
             configure.arg(format!("-D{key}={value}"));
         }
-        // Persist the plugin's presentation policy when Xcode regenerates without Cargo.
-        for (key, default) in [
-            ("CLAP_WRAPPER_AUV3_LARGEST_VIEW_ONLY", "OFF"),
-            ("CLAP_WRAPPER_AUV3_MIN_VIEW_HEIGHT", "0"),
-        ] {
-            let value = std::env::var(key).unwrap_or_else(|_| default.to_owned());
-            configure.arg(format!("-D{key}={value}"));
-        }
         // Cache absolute paths so Xcode can regenerate outside Cargo's environment.
         configure
             .arg(format!(

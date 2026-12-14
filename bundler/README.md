@@ -20,10 +20,6 @@ containing app so CLAP callbacks can update the editor during playback.
 State and render-resource calls from background threads wait for the main
 queue. Hosts must keep that queue free to service these calls.
 
-The bundler forwards `CLAP_WRAPPER_AUV3_LARGEST_VIEW_ONLY` (default `OFF`)
-and `CLAP_WRAPPER_AUV3_MIN_VIEW_HEIGHT` (default `0` points) from the
-environment to CMake for wrappers supporting iOS view negotiation.
-
 ## Usage
 
 The bundler is a command line tool that can be run after building your plugin library. It will copy the necessary files to the correct directories and optionally install the plugin to the system folder. 
