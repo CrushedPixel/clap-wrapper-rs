@@ -60,6 +60,19 @@ impl Auv3Options<'_> {
     /// Generates a reusable Xcode project and builds its app, including the AUv3.
     /// Without a team the device build is an unsigned compile check.
     pub fn build(&self, archive: &Path, build_dir: &Path) -> Result<PathBuf> {
+        self.build_with_profile(archive, build_dir, None)
+    }
+
+    /// Optionally pin both device targets to a shared provisioning profile in Xcode.
+    pub fn build_with_profile(
+        &self,
+        archive: &Path,
+        build_dir: &Path,
+        profile_uuid: Option<&str>,
+    ) -> Result<PathBuf> {
+        // Clear a cached selection when rebuilding with automatic signing.
+        let profile =
+            profile_uuid.filter(|_| self.target == IosTarget::Device && self.team.is_some());
         let config = if self.debug { "Debug" } else { "Release" };
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("auv3");
         let wrapper = std::env::var_os("CLAP_WRAPPER_CPP_DIR")
@@ -77,6 +90,7 @@ impl Auv3Options<'_> {
             ("CMAKE_OSX_ARCHITECTURES", "arm64"),
             ("CMAKE_OSX_SYSROOT", self.target.sdk()),
             ("CMAKE_OSX_DEPLOYMENT_TARGET", self.deployment_target),
+            ("IOS_PROVISIONING_PROFILE", profile.unwrap_or_default()),
             (
                 "CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM",
                 self.team.unwrap_or_default(),

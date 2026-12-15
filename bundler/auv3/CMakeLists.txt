@@ -41,6 +41,13 @@ target_add_auv3_standalone_ios_wrapper(
 set_target_properties(Standalone PROPERTIES XCODE_GENERATE_SCHEME YES)
 
 foreach(target AudioUnit Standalone)
+    # Keep Xcode Run and command-line builds on the same provisioning profile.
+    if(IOS_PROVISIONING_PROFILE)
+        set_target_properties(${target} PROPERTIES
+            XCODE_ATTRIBUTE_CODE_SIGN_STYLE Manual
+            XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development"
+            XCODE_ATTRIBUTE_PROVISIONING_PROFILE_SPECIFIER "${IOS_PROVISIONING_PROFILE}")
+    endif()
     target_link_libraries(${target} PRIVATE "${CLAP_ARCHIVE}" "-framework WebKit" iconv)
     if(IS_DIRECTORY "${PRESETS_DIR}")
         target_sources(${target} PRIVATE "${PRESETS_DIR}")
