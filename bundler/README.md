@@ -14,6 +14,10 @@ The Xcode generator requires CMake 3.27 or newer and full Xcode. Both the
 `CLAP_WRAPPER_CPP_DIR` can select an external clap-wrapper checkout. Omit the
 team for an unsigned device build, then select a team in Xcode before running.
 
+Set `Auv3Options::icon_asset_catalog` to `Some(path)` for an Xcode asset
+catalog containing `AppIcon.appiconset`. The iOS wrapper compiles it into
+both bundles. Use `None` to build without a custom icon.
+
 Use a clap-wrapper checkout with the `IOS_MAIN_QUEUE` option on
 `target_add_auv3_wrapper`. The bundler enables it for the extension and the
 containing app so CLAP callbacks can update the editor during playback.

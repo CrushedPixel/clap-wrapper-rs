@@ -52,6 +52,8 @@ pub struct Auv3Options<'a> {
     pub team: Option<&'a str>,
     /// Directory of factory presets copied into both bundles, if present.
     pub presets: &'a Path,
+    /// Optional .xcassets catalog providing the primary AppIcon for both bundles.
+    pub icon_asset_catalog: Option<&'a Path>,
     /// Use the Xcode debug configuration.
     pub debug: bool,
 }
@@ -78,6 +80,12 @@ impl Auv3Options<'_> {
         let wrapper = std::env::var_os("CLAP_WRAPPER_CPP_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| source.join("../../external/clap-wrapper"));
+        // Pass an empty path to clear CMake's cached catalog when the plugin has none.
+        let catalog = self
+            .icon_asset_catalog
+            .map(Path::canonicalize)
+            .transpose()?
+            .unwrap_or_default();
         let au: AUv2Id = self.component.parse()?;
         let mut configure = Command::new("cmake");
         configure
@@ -115,27 +123,29 @@ impl Auv3Options<'_> {
                 "-DCLAP_ARCHIVE={}",
                 archive.canonicalize()?.display()
             ))
-            .arg(format!("-DPRESETS_DIR={}", self.presets.display()));
+            .arg(format!("-DPRESETS_DIR={}", self.presets.display()))
+            .arg(format!("-DICON_ASSET_CATALOG={}", catalog.display()));
         run(&mut configure)?;
 
+        let app = build_dir
+            .join(format!("{config}-{}", self.target.sdk()))
+            .join(format!("{}.app", self.name));
         let mut build = Command::new("cmake");
-        build.arg("--build").arg(build_dir).args([
-            "--config",
-            config,
-            "--target",
-            "Standalone",
-            "--",
-            "-quiet",
-        ]);
+        build
+            .arg("--build")
+            .arg(build_dir)
+            .args(["--config", config, "--target", "Standalone"]);
+        // Xcode leaves compiled assets and loose icon PNGs behind when a catalog is removed.
+        if self.icon_asset_catalog.is_none() && app.join("Assets.car").is_file() {
+            build.arg("--clean-first");
+        }
+        build.args(["--", "-quiet"]);
         // Only this command skips signing. The generated project retains automatic signing.
         if self.target == IosTarget::Device && self.team.is_none() {
             build.arg("CODE_SIGNING_ALLOWED=NO");
         }
         run(&mut build)?;
 
-        let app = build_dir
-            .join(format!("{config}-{}", self.target.sdk()))
-            .join(format!("{}.app", self.name));
         let extension = app.join("PlugIns").join(format!("{}.appex", self.name));
         ensure!(
             extension.join(self.name).is_file(),

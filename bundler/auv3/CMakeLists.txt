@@ -37,6 +37,7 @@ target_add_auv3_standalone_ios_wrapper(
     AU_TYPE "${AU_TYPE}"
     AU_SUBTYPE "${AU_SUBTYPE}"
     AU_MANUFACTURER "${AU_MANUFACTURER}"
+    ICON_ASSET_CATALOG "${ICON_ASSET_CATALOG}"
 )
 set_target_properties(Standalone PROPERTIES XCODE_GENERATE_SCHEME YES)
 
